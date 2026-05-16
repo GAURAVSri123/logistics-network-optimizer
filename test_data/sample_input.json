@@ -1,0 +1,98 @@
+{
+  "comment": "Sample test data for Logistics Optimizer",
+
+  "packages_small": [
+    { "id": 1, "name": "Electronics-A",  "weight": 5,  "value": 80,  "deadline": 4,  "priority": 3, "destination": "Delhi" },
+    { "id": 2, "name": "Medicine-B",     "weight": 2,  "value": 100, "deadline": 2,  "priority": 3, "destination": "Mumbai" },
+    { "id": 3, "name": "Clothing-C",     "weight": 8,  "value": 40,  "deadline": 12, "priority": 1, "destination": "Chennai" },
+    { "id": 4, "name": "Documents-D",    "weight": 1,  "value": 60,  "deadline": 3,  "priority": 2, "destination": "Kolkata" },
+    { "id": 5, "name": "Fragile-E",      "weight": 3,  "value": 90,  "deadline": 6,  "priority": 3, "destination": "Pune" },
+    { "id": 6, "name": "Furniture-F",    "weight": 20, "value": 30,  "deadline": 24, "priority": 1, "destination": "Jaipur" },
+    { "id": 7, "name": "Books-G",        "weight": 4,  "value": 25,  "deadline": 18, "priority": 1, "destination": "Hyderabad" },
+    { "id": 8, "name": "Perishable-H",   "weight": 6,  "value": 110, "deadline": 1,  "priority": 3, "destination": "Bangalore" }
+  ],
+
+  "vehicle_capacity": 30,
+
+  "graph_small": {
+    "comment": "10-node delivery network across Indian cities",
+    "nodes": [
+      { "id": 0, "name": "Warehouse-Delhi",   "lat": 28.6139, "lng": 77.2090 },
+      { "id": 1, "name": "Hub-Mumbai",         "lat": 19.0760, "lng": 72.8777 },
+      { "id": 2, "name": "Hub-Kolkata",        "lat": 22.5726, "lng": 88.3639 },
+      { "id": 3, "name": "Terminal-Chennai",   "lat": 13.0827, "lng": 80.2707 },
+      { "id": 4, "name": "Terminal-Bangalore", "lat": 12.9716, "lng": 77.5946 },
+      { "id": 5, "name": "Terminal-Hyderabad", "lat": 17.3850, "lng": 78.4867 },
+      { "id": 6, "name": "Depot-Pune",         "lat": 18.5204, "lng": 73.8567 },
+      { "id": 7, "name": "Depot-Jaipur",       "lat": 26.9124, "lng": 75.7873 },
+      { "id": 8, "name": "Depot-Ahmedabad",    "lat": 23.0225, "lng": 72.5714 },
+      { "id": 9, "name": "Airport-Nagpur",     "lat": 21.1458, "lng": 79.0882 }
+    ],
+    "edges": [
+      { "from": 0, "to": 1, "weight": 1400, "undirected": true },
+      { "from": 0, "to": 2, "weight": 1300, "undirected": true },
+      { "from": 0, "to": 7, "weight": 280,  "undirected": true },
+      { "from": 0, "to": 8, "weight": 950,  "undirected": true },
+      { "from": 1, "to": 3, "weight": 1330, "undirected": true },
+      { "from": 1, "to": 4, "weight": 980,  "undirected": true },
+      { "from": 1, "to": 6, "weight": 150,  "undirected": true },
+      { "from": 1, "to": 8, "weight": 530,  "undirected": true },
+      { "from": 2, "to": 3, "weight": 1370, "undirected": true },
+      { "from": 2, "to": 9, "weight": 1050, "undirected": true },
+      { "from": 3, "to": 4, "weight": 350,  "undirected": true },
+      { "from": 3, "to": 5, "weight": 630,  "undirected": true },
+      { "from": 4, "to": 5, "weight": 570,  "undirected": true },
+      { "from": 4, "to": 6, "weight": 840,  "undirected": true },
+      { "from": 5, "to": 9, "weight": 500,  "undirected": true },
+      { "from": 6, "to": 8, "weight": 470,  "undirected": true },
+      { "from": 7, "to": 8, "weight": 670,  "undirected": true },
+      { "from": 8, "to": 9, "weight": 590,  "undirected": true }
+    ]
+  },
+
+  "api_test_calls": {
+    "comment": "Example fetch() calls to test each endpoint",
+
+    "prioritize_merge": {
+      "url": "POST http://localhost:8080/api/prioritize",
+      "body": {
+        "algorithm": "merge",
+        "packages": "use packages_small above"
+      }
+    },
+
+    "shortest_path_dijkstra": {
+      "url": "POST http://localhost:8080/api/shortest-path",
+      "body": {
+        "nodes": "use graph_small.nodes",
+        "edges": "use graph_small.edges",
+        "source": 0,
+        "target": 4,
+        "algorithm": "dijkstra"
+      }
+    },
+
+    "assign_vehicle_greedy": {
+      "url": "POST http://localhost:8080/api/assign-vehicle",
+      "body": {
+        "packages": "use packages_small above",
+        "capacity": 30,
+        "strategy": "activity"
+      }
+    },
+
+    "optimal_knapsack": {
+      "url": "POST http://localhost:8080/api/optimal-cost",
+      "body": {
+        "packages": "use packages_small above",
+        "capacity": 30,
+        "algorithm": "knapsack"
+      }
+    },
+
+    "benchmark": {
+      "url": "GET http://localhost:8080/api/benchmark",
+      "body": "no body needed"
+    }
+  }
+}

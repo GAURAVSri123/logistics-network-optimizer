@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Logistics Network Optimizer</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <!-- Leaflet for map visualization (Module 2) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+
+<!-- ============================================================
+     HEADER
+============================================================ -->
+<header class="header">
+  <div class="header-inner">
+    <div class="header-logo">
+      <span class="logo-icon">&#9671;</span>
+      <span class="logo-text">Logistics<strong>Optimizer</strong></span>
+    </div>
+    <div class="header-status">
+      <span id="server-dot" class="status-dot offline"></span>
+      <span id="server-label">Connecting...</span>
+    </div>
+  </div>
+</header>
+
+<!-- ============================================================
+     NAV TABS
+============================================================ -->
+<nav class="tab-nav">
+  <button class="tab-btn active" data-tab="m1">Module 1<br><small>Sorting</small></button>
+  <button class="tab-btn"        data-tab="m2">Module 2<br><small>Graph Routes</small></button>
+  <button class="tab-btn"        data-tab="m3">Module 3<br><small>Greedy</small></button>
+  <button class="tab-btn"        data-tab="m4">Module 4<br><small>DP</small></button>
+  <button class="tab-btn"        data-tab="m5">Module 5<br><small>D&amp;C</small></button>
+</nav>
+
+<!-- ============================================================
+     MAIN CONTENT
+============================================================ -->
+<main class="main">
+
+  <!-- --------------------------------------------------------
+       MODULE 1 — Sorting / Package Prioritization
+  -------------------------------------------------------- -->
+  <section id="tab-m1" class="tab-panel active">
+    <div class="panel-header">
+      <h2>Module 1 &mdash; Delivery Prioritization Engine</h2>
+      <p>Sort incoming packages using Merge Sort, Quick Sort, or Heap Sort.</p>
+    </div>
+
+    <div class="two-col">
+      <!-- Input -->
+      <div class="card">
+        <h3>Add Package</h3>
+        <div class="form-group">
+          <label>Package Name</label>
+          <input type="text" id="m1-name" placeholder="e.g. Electronics-A" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Weight (kg)</label>
+            <input type="number" id="m1-weight" placeholder="5" min="0.1" step="0.1" />
+          </div>
+          <div class="form-group">
+            <label>Value</label>
+            <input type="number" id="m1-value" placeholder="80" min="1" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Deadline (hrs)</label>
+            <input type="number" id="m1-deadline" placeholder="6" min="1" />
+          </div>
+          <div class="form-group">
+            <label>Priority</label>
+            <select id="m1-priority">
+              <option value="3">High</option>
+              <option value="2">Medium</option>
+              <option value="1">Low</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Destination</label>
+          <input type="text" id="m1-dest" placeholder="e.g. Mumbai" />
+        </div>
+        <button class="btn btn-secondary" onclick="addPackage()">+ Add Package</button>
+        <button class="btn btn-ghost" onclick="loadSamplePackages()">Load Sample Data</button>
+
+        <div id="m1-package-list" class="package-list"></div>
+
+        <div class="algo-select">
+          <label>Sort Algorithm</label>
+          <div class="btn-group">
+            <button class="algo-btn active" data-algo="merge" onclick="selectAlgo(this,'m1')">Merge Sort</button>
+            <button class="algo-btn" data-algo="quick" onclick="selectAlgo(this,'m1')">Quick Sort</button>
+            <button class="algo-btn" data-algo="heap" onclick="selectAlgo(this,'m1')">Heap Sort</button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="runPrioritize()">&#9654; Run Sort</button>
+      </div>
+
+      <!-- Output -->
+      <div class="card">
+        <h3>Result</h3>
+        <div id="m1-meta" class="result-meta hidden"></div>
+        <div id="m1-result" class="result-list"></div>
+        <h3 class="mt">Algorithm Steps</h3>
+        <div id="m1-steps" class="steps-panel"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- --------------------------------------------------------
+       MODULE 2 — Graph / Route Optimization
+  -------------------------------------------------------- -->
+  <section id="tab-m2" class="tab-panel">
+    <div class="panel-header">
+      <h2>Module 2 &mdash; Route Optimization</h2>
+      <p>Find shortest delivery path using Dijkstra or Bellman-Ford on the city graph.</p>
+    </div>
+
+    <div class="two-col">
+      <!-- Input -->
+      <div class="card">
+        <h3>Route Settings</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Source Node ID</label>
+            <input type="number" id="m2-source" value="0" min="0" />
+          </div>
+          <div class="form-group">
+            <label>Target Node ID</label>
+            <input type="number" id="m2-target" value="4" min="0" />
+          </div>
+        </div>
+
+        <div class="algo-select">
+          <label>Algorithm</label>
+          <div class="btn-group">
+            <button class="algo-btn active" data-algo="dijkstra" onclick="selectAlgo(this,'m2')">Dijkstra</button>
+            <button class="algo-btn" data-algo="bellman_ford" onclick="selectAlgo(this,'m2')">Bellman-Ford</button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="runShortestPath()">&#9654; Find Route</button>
+        <button class="btn btn-secondary mt" onclick="runMST()">&#9632; Run Prim's MST</button>
+        <button class="btn btn-ghost mt" onclick="runTraversal('bfs')">BFS Traversal</button>
+        <button class="btn btn-ghost" onclick="runTraversal('dfs')">DFS Traversal</button>
+
+        <div id="m2-result-text" class="result-meta mt"></div>
+        <h3 class="mt">Algorithm Steps</h3>
+        <div id="m2-steps" class="steps-panel"></div>
+      </div>
+
+      <!-- Map -->
+      <div class="card card-map">
+        <h3>Delivery Network Map</h3>
+        <div id="map"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- --------------------------------------------------------
+       MODULE 3 — Greedy / Vehicle Assignment
+  -------------------------------------------------------- -->
+  <section id="tab-m3" class="tab-panel">
+    <div class="panel-header">
+      <h2>Module 3 &mdash; Vehicle Assignment (Greedy)</h2>
+      <p>Assign packages to vehicles using Activity Selection, Fractional Knapsack, or Job Scheduling.</p>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h3>Vehicle &amp; Packages</h3>
+        <div class="form-group">
+          <label>Vehicle Capacity (kg)</label>
+          <input type="number" id="m3-capacity" value="30" min="1" />
+        </div>
+        <div class="algo-select">
+          <label>Greedy Strategy</label>
+          <div class="btn-group">
+            <button class="algo-btn active" data-algo="activity" onclick="selectAlgo(this,'m3')">Activity Selection</button>
+            <button class="algo-btn" data-algo="fractional" onclick="selectAlgo(this,'m3')">Fractional Knapsack</button>
+            <button class="algo-btn" data-algo="job_schedule" onclick="selectAlgo(this,'m3')">Job Scheduling</button>
+          </div>
+        </div>
+        <p class="hint">Uses the same packages added in Module 1.</p>
+        <button class="btn btn-primary" onclick="runAssignVehicle()">&#9654; Run Greedy Assignment</button>
+      </div>
+
+      <div class="card">
+        <h3>Result</h3>
+        <div id="m3-meta" class="result-meta hidden"></div>
+        <div id="m3-result" class="result-list"></div>
+        <h3 class="mt">Algorithm Steps</h3>
+        <div id="m3-steps" class="steps-panel"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- --------------------------------------------------------
+       MODULE 4 — Dynamic Programming
+  -------------------------------------------------------- -->
+  <section id="tab-m4" class="tab-panel">
+    <div class="panel-header">
+      <h2>Module 4 &mdash; Optimal Cost (Dynamic Programming)</h2>
+      <p>0/1 Knapsack, Multi-stage DP, and Floyd-Warshall all-pairs shortest path.</p>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h3>DP Settings</h3>
+        <div class="form-group">
+          <label>Vehicle Capacity (kg)</label>
+          <input type="number" id="m4-capacity" value="30" min="1" />
+        </div>
+        <div class="algo-select">
+          <label>DP Algorithm</label>
+          <div class="btn-group">
+            <button class="algo-btn active" data-algo="knapsack" onclick="selectAlgo(this,'m4')">0/1 Knapsack</button>
+            <button class="algo-btn" data-algo="floyd" onclick="selectAlgo(this,'m4')">Floyd-Warshall</button>
+            <button class="algo-btn" data-algo="multistage" onclick="selectAlgo(this,'m4')">Multi-Stage</button>
+          </div>
+        </div>
+        <p class="hint">0/1 Knapsack automatically shows Greedy vs DP comparison.</p>
+        <button class="btn btn-primary" onclick="runOptimalCost()">&#9654; Run DP</button>
+      </div>
+
+      <div class="card">
+        <h3>Result</h3>
+        <div id="m4-meta" class="result-meta hidden"></div>
+        <div id="m4-dp-table" class="dp-table-container"></div>
+        <h3 class="mt">Algorithm Steps</h3>
+        <div id="m4-steps" class="steps-panel"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- --------------------------------------------------------
+       MODULE 5 — Divide & Conquer
+  -------------------------------------------------------- -->
+  <section id="tab-m5" class="tab-panel">
+    <div class="panel-header">
+      <h2>Module 5 &mdash; Scalability Engine (Divide &amp; Conquer)</h2>
+      <p>D&amp;C Merge Sort, Closest Pair of Warehouses, Zone Division, and benchmark charts.</p>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h3>D&amp;C Algorithm</h3>
+        <div class="algo-select">
+          <label>Algorithm</label>
+          <div class="btn-group">
+            <button class="algo-btn active" data-algo="sort" onclick="selectAlgo(this,'m5')">D&amp;C Merge Sort</button>
+            <button class="algo-btn" data-algo="closest_pair" onclick="selectAlgo(this,'m5')">Closest Pair</button>
+            <button class="algo-btn" data-algo="zone_divide" onclick="selectAlgo(this,'m5')">Zone Division</button>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="runScale()">&#9654; Run D&amp;C</button>
+        <button class="btn btn-secondary mt" onclick="runBenchmark()">&#9632; Run Benchmark (n=100/1k/10k)</button>
+      </div>
+
+      <div class="card">
+        <h3>Result</h3>
+        <div id="m5-meta" class="result-meta hidden"></div>
+        <div id="m5-benchmark" class="benchmark-table hidden"></div>
+        <h3 class="mt">Algorithm Steps</h3>
+        <div id="m5-steps" class="steps-panel"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============================================================
+     SCRIPTS
+============================================================ -->
+<script src="js/api.js"></script>
+<script src="js/map.js"></script>
+<script src="js/ui.js"></script>
+
+</body>
+</html>

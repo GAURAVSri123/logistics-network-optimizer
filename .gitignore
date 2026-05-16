@@ -1,0 +1,39 @@
+# ── Compiled binaries ──────────────────────────────────────
+backend/server
+backend/server.exe
+backend/*.o
+backend/*.out
+*.exe
+*.out
+
+# ── Build artifacts ─────────────────────────────────────────
+build/
+dist/
+*.dSYM/
+
+# ── OS files ────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Editor / IDE ────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.code-workspace
+
+# ── Logs & temp ─────────────────────────────────────────────
+*.log
+*.tmp
+tmp/
+
+# ── Node (if frontend tooling is ever added) ────────────────
+node_modules/
+package-lock.json
+
+# ── Large bundled libs (re-downloadable) ────────────────────
+# backend/libs/json.hpp is small (~900KB) and kept for convenience.
+# If you want to keep it clean, uncomment:
+# backend/libs/json.hpp

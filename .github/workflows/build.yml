@@ -1,0 +1,28 @@
+name: Build Check
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    name: Build on Linux (g++ C++17)
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install g++
+        run: sudo apt-get install -y g++
+
+      - name: Compile backend
+        run: |
+          cd backend
+          g++ -std=c++17 -O2 -Wall -Wextra -o server main.cpp
+          echo "✅ Build successful"
+
+      - name: Verify binary exists
+        run: test -f backend/server && echo "Binary present"
